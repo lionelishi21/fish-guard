@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FishGuard — Command Centre</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0A1628" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:   #0A1628;
+      --navy2:  #0F2040;
+      --navy3:  #162d55;
+      --teal:   #00D4B4;
+      --teal2:  #00A896;
+      --amber:  #F59E0B;
+      --alert:  #EF4444;
+      --green:  #22C55E;
+      --foam:   #F0F8FF;
+      --white:  #FFFFFF;
+      --muted:  rgba(240,248,255,0.5);
+      --border: rgba(0,212,180,0.15);
+      --font-d: 'Space Grotesk', sans-serif;
+      --font-b: 'Inter', sans-serif;
+      --font-m: 'JetBrains Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body { font-family: var(--font-b); background: var(--navy); color: var(--foam); display: flex; flex-direction: column; }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; height: 56px; flex-shrink: 0;
+      background: var(--navy2); border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+    .topbar-logo {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-d); font-weight: 800; font-size: 1.1rem;
+      color: var(--white); text-decoration: none; letter-spacing: -0.03em; flex-shrink: 0;
+    }
+    .shield-sm {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--teal), var(--teal2));
+      display: grid; place-items: center; font-size: 0.9rem;
+    }
+    .topbar-logo .accent { color: var(--teal); }
+    .topbar-badge {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 0.25rem 0.6rem; border-radius: 4px;
+      background: rgba(0,212,180,0.12); color: var(--teal); border: 1px solid rgba(0,212,180,0.3);
+    }
+    .topbar-center { display: flex; align-items: center; gap: 1rem; flex: 1; justify-content: center; }
+    .live-clock {
+      font-family: var(--font-m); font-size: 1rem; color: var(--white);
+      background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .weather-strip {
+      display: flex; gap: 1.2rem; font-size: 0.78rem; color: var(--muted);
+    }
+    .weather-strip span { display: flex; align-items: center; gap: 0.3rem; }
+    .topbar-right { display: flex; align-items: center; gap: 0.8rem; flex-shrink: 0; }
+    .notif-count {
+      background: var(--alert); color: white; border-radius: 100px;
+      font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; min-width: 20px; text-align: center;
+    }
+    .btn-sm {
+      font-family: var(--font-d); font-size: 0.8rem; font-weight: 700;
+      padding: 0.4rem 0.9rem; border-radius: 6px; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 0.4rem; transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-sm:hover { transform: translateY(-1px); opacity: 0.9; }
+    .btn-teal { background: var(--teal); color: var(--navy); }
+    .btn-alert { background: var(--alert); color: white; }
+    .btn-amber { background: var(--amber); color: var(--navy); }
+    .btn-outline { background: transparent; color: var(--foam); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+    .home-link { color: var(--muted); font-size: 0.8rem; text-decoration: none; transition: color 0.2s; }
+    .home-link:hover { color: var(--teal); }
+
+    /* ── SOS BANNER ── */
+    .sos-banner {
+      display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1.5rem;
+      background: rgba(239,68,68,0.12); border-bottom: 1px solid rgba(239,68,68,0.4);
+      flex-shrink: 0; animation: sosBg 1.5s ease-in-out infinite;
+    }
+    @keyframes sosBg {
+      0%,100% { background: rgba(239,68,68,0.12); }
+      50%      { background: rgba(239,68,68,0.2); }
+    }
+    .sos-pill {
+      background: var(--alert); color: white; font-family: var(--font-d);
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em;
+      padding: 0.3rem 0.7rem; border-radius: 4px; flex-shrink: 0; animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+    .sos-info { flex: 1; font-size: 0.85rem; }
+    .sos-info strong { color: var(--alert); }
+    .sos-info span { color: var(--muted); font-size: 0.78rem; margin-left: 0.5rem; }
+
+    /* ── MAIN LAYOUT ── */
+    .main { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 320px; flex-shrink: 0;
+      background: var(--navy2); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sidebar-tabs {
+      display: flex; border-bottom: 1px solid var(--border);
+    }
+    .sidebar-tab {
+      flex: 1; padding: 0.75rem; font-family: var(--font-d); font-size: 0.75rem;
+      font-weight: 600; text-align: center; cursor: pointer; color: var(--muted);
+      border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s;
+      letter-spacing: 0.04em;
+    }
+    .sidebar-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+    .tab-panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .tab-panel.active { display: flex; }
+
+    /* Fleet list */
+    .fleet-filters {
+      display: flex; gap: 0.4rem; padding: 0.75rem;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-size: 0.7rem; font-weight: 600; padding: 0.3rem 0.7rem;
+      border-radius: 100px; border: 1px solid var(--border); cursor: pointer;
+      background: transparent; color: var(--muted); transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover { background: rgba(0,212,180,0.12); color: var(--teal); border-color: rgba(0,212,180,0.4); }
+    .filter-btn.alert-f.active { background: rgba(239,68,68,0.15); color: var(--alert); border-color: rgba(239,68,68,0.4); }
+    .filter-btn.amber-f.active { background: rgba(245,158,11,0.15); color: var(--amber); border-color: rgba(245,158,11,0.4); }
+
+    .fleet-list { flex: 1; overflow-y: auto; }
+    .fleet-list::-webkit-scrollbar { width: 4px; }
+    .fleet-list::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 4px; }
+
+    .vessel-card {
+      padding: 0.9rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer; transition: background 0.15s; position: relative;
+    }
+    .vessel-card:hover { background: rgba(255,255,255,0.04); }
+    .vessel-card.selected { background: rgba(0,212,180,0.07); border-left: 3px solid var(--teal); }
+    .vessel-card.sos-card { border-left: 3px solid var(--alert); background: rgba(239,68,68,0.05); }
+    .vessel-card.overdue-card { border-left: 3px solid var(--amber); background: rgba(245,158,11,0.04); }
+
+    .vc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
+    .vc-name { font-family: var(--font-d); font-weight: 700; font-size: 0.9rem; color: var(--white); }
+    .vc-vessel { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .vc-status {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 0.2rem 0.55rem; border-radius: 4px;
+    }
+    .status-sea { background: rgba(0,212,180,0.15); color: var(--teal); }
+    .status-sos { background: rgba(239,68,68,0.2); color: var(--alert); animation: pulse 1s infinite; }
+    .status-overdue { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .status-returned { background: rgba(34,197,94,0.15); color: var(--green); }
+
+    .vc-meta { display: flex; gap: 1rem; }
+    .vc-meta-item { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 0.25rem; }
+    .vc-meta-item strong { color: rgba(240,248,255,0.8); }
+
+    /* Detail panel */
+    .detail-panel { flex: 1; overflow-y: auto; padding: 1rem; }
+    .detail-panel::-webkit-scrollbar { width: 4px; }
+    .detail-panel::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 4px; }
+
+    .detail-header { margin-bottom: 1rem; }
+    .detail-name { font-family: var(--font-d); font-size: 1.2rem; font-weight: 800; color: var(--white); margin-bottom: 0.2rem; }
+    .detail-vessel { font-size: 0.85rem; color: var(--muted); }
+
+    .detail-section { margin-bottom: 1.2rem; }
+    .detail-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); margin-bottom: 0.5rem; }
+    .detail-row { display: flex; justify-content: space-between; padding: 0.45rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.82rem; }
+    .detail-row .dk { color: var(--muted); }
+    .detail-row .dv { color: var(--white); font-family: var(--font-m); font-size: 0.78rem; }
+
+    .detail-actions { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+
+    /* Activity log */
+    .activity-list { flex: 1; overflow-y: auto; padding: 0.5rem; }
+    .activity-list::-webkit-scrollbar { width: 4px; }
+    .activity-list::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 4px; }
+
+    .activity-item {
+      display: flex; gap: 0.7rem; padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .activity-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 0.35rem;
+    }
+    .dot-teal { background: var(--teal); }
+    .dot-alert { background: var(--alert); }
+    .dot-amber { background: var(--amber); }
+    .dot-green { background: var(--green); }
+    .dot-muted { background: rgba(240,248,255,0.2); }
+    .ai-time { font-family: var(--font-m); font-size: 0.68rem; color: var(--muted); margin-bottom: 0.15rem; }
+    .ai-text { font-size: 0.8rem; color: rgba(240,248,255,0.8); line-height: 1.5; }
+    .ai-text strong { color: var(--white); }
+
+    /* ── MAP AREA ── */
+    .map-area {
+      flex: 1; position: relative; overflow: hidden;
+      background: radial-gradient(ellipse 80% 80% at 50% 50%, #0d2545 0%, #061020 100%);
+    }
+
+    /* Ocean grid */
+    .ocean-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,180,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,180,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Depth contours */
+    .depth-contour {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(0,212,180,0.06);
+    }
+
+    .map-label {
+      position: absolute; font-family: var(--font-m); font-size: 0.65rem;
+      color: rgba(0,212,180,0.4); letter-spacing: 0.06em;
+    }
+
+    /* Vessels on map */
+    .map-vessel {
+      position: absolute; cursor: pointer;
+      transform: translate(-50%, -50%);
+    }
+    .mv-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+      position: relative; z-index: 2;
+      transition: transform 0.2s;
+    }
+    .map-vessel:hover .mv-dot { transform: scale(1.4); }
+    .mv-dot.sos-dot { background: var(--alert); box-shadow: 0 0 12px var(--alert); }
+    .mv-dot.overdue-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .mv-dot.returned-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+    .mv-ring {
+      position: absolute; top: 50%; left: 50%;
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--teal);
+      transform: translate(-50%, -50%);
+      animation: ringExpand 2s ease-out infinite;
+    }
+    .mv-ring.sos-ring { border-color: var(--alert); animation-duration: 0.9s; }
+
+    @keyframes ringExpand {
+      0%   { width: 14px; height: 14px; opacity: 0.8; }
+      100% { width: 44px; height: 44px; opacity: 0; }
+    }
+
+    .mv-label {
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      white-space: nowrap; font-family: var(--font-m); font-size: 0.65rem;
+      color: var(--foam); background: rgba(10,22,40,0.85);
+      padding: 0.15rem 0.4rem; border-radius: 3px;
+      border: 1px solid var(--border); pointer-events: none;
+    }
+    .mv-label.sos-lbl { color: var(--alert); border-color: rgba(239,68,68,0.4); }
+
+    /* Map overlay panels */
+    .map-overlay-tl {
+      position: absolute; top: 1rem; left: 1rem; z-index: 10;
+      background: rgba(10,22,40,0.88); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.8rem 1rem; backdrop-filter: blur(8px);
+    }
+    .map-overlay-tr {
+      position: absolute; top: 1rem; right: 1rem; z-index: 10;
+      background: rgba(10,22,40,0.88); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.8rem 1rem; backdrop-filter: blur(8px);
+      min-width: 180px;
+    }
+    .map-overlay-br {
+      position: absolute; bottom: 1rem; right: 1rem; z-index: 10;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+
+    .overlay-title { font-family: var(--font-d); font-size: 0.7rem; font-weight: 700; color: var(--teal); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .fleet-count-row { display: flex; gap: 1.2rem; }
+    .fc { text-align: center; }
+    .fc-num { font-family: var(--font-d); font-size: 1.4rem; font-weight: 800; color: var(--white); line-height: 1; }
+    .fc-num.red { color: var(--alert); }
+    .fc-num.amber { color: var(--amber); }
+    .fc-num.green { color: var(--green); }
+    .fc-lbl { font-size: 0.65rem; color: var(--muted); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .weather-card {}
+    .wc-row { display: flex; justify-content: space-between; font-size: 0.78rem; padding: 0.25rem 0; }
+    .wc-row .wk { color: var(--muted); }
+    .wc-row .wv { color: var(--white); font-family: var(--font-m); font-size: 0.75rem; }
+
+    .action-btns { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    /* Legend */
+    .map-legend {
+      position: absolute; bottom: 1rem; left: 1rem; z-index: 10;
+      background: rgba(10,22,40,0.88); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.6rem 0.9rem; backdrop-filter: blur(8px);
+    }
+    .legend-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .legend-row:last-child { margin-bottom: 0; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(5,14,26,0.85); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--navy2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 2rem; width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal h3 { font-family: var(--font-d); font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.4rem; display: block; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.65rem 0.9rem; color: var(--foam);
+      font-family: var(--font-b); font-size: 0.875rem;
+      transition: border-color 0.2s; outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--teal); }
+    .form-select option { background: var(--navy2); }
+    .form-textarea { resize: vertical; min-height: 90px; }
+    .channel-row { display: flex; gap: 0.6rem; margin-bottom: 1.2rem; }
+    .channel-btn {
+      flex: 1; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 0.8rem; font-family: var(--font-d);
+      font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center;
+    }
+    .channel-btn.active { border-color: var(--teal); color: var(--teal); background: rgba(0,212,180,0.1); }
+    .modal-actions { display: flex; gap: 0.6rem; margin-top: 1.5rem; }
+
+    /* Departure modal */
+    .depart-modal { max-width: 520px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+      background: var(--navy2); border: 1px solid var(--teal);
+      border-radius: 8px; padding: 0.75rem 1.2rem;
+      font-size: 0.85rem; color: var(--foam); z-index: 300;
+      display: none; align-items: center; gap: 0.6rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .toast.show { display: flex; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sos-banner, .sos-pill, .mv-ring { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <a href="index.html" class="topbar-logo">
+    <span class="shield-sm">🛡️</span>
+    Fish<span class="accent">Guard</span>
+  </a>
+  <span class="topbar-badge">COMMAND CENTRE</span>
+
+  <div class="topbar-center">
+    <div class="live-clock" id="clock">--:--:--</div>
+    <div class="weather-strip">
+      <span>💨 <strong>18 kn</strong></span>
+      <span>🌊 <strong>1.2 m</strong></span>
+      <span>👁️ <strong>12 km</strong></span>
+      <span>🌡️ <strong>29°C</strong></span>
+      <span>🌊 <strong>Rising</strong></span>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <span class="notif-count">3</span>
+    <button class="btn-sm btn-amber" onclick="openModal('depart-modal')">⚓ Register Departure</button>
+    <button class="btn-sm btn-alert" onclick="coastGuardAlert()">🚁 Coast Guard</button>
+    <a href="index.html" class="home-link">← Home</a>
+  </div>
+</div>
+
+<!-- SOS BANNER -->
+<div class="sos-banner">
+  <span class="sos-pill">⚠ SOS ACTIVE</span>
+  <div class="sos-info">
+    <strong>Devon Campbell · Miss Paula (PB-2847)</strong>
+    <span>· Overdue 47 min · Last signal: 17°55′N 77°01′W · 2 vessels within 8 km</span>
+  </div>
+  <button class="btn-sm btn-alert" onclick="openNotifyModal()">📤 Notify</button>
+  <button class="btn-sm btn-outline" onclick="dismissSOS()">Dismiss</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-tabs">
+      <div class="sidebar-tab active" onclick="switchTab('fleet',this)">Fleet</div>
+      <div class="sidebar-tab" onclick="switchTab('detail',this)">Detail</div>
+      <div class="sidebar-tab" onclick="switchTab('log',this)">Log</div>
+    </div>
+
+    <!-- FLEET TAB -->
+    <div class="tab-panel active" id="tab-fleet">
+      <div class="fleet-filters">
+        <button class="filter-btn active" onclick="filterFleet('all',this)">All (8)</button>
+        <button class="filter-btn" onclick="filterFleet('sea',this)">At Sea (5)</button>
+        <button class="filter-btn amber-f" onclick="filterFleet('overdue',this)">Overdue (1)</button>
+        <button class="filter-btn alert-f" onclick="filterFleet('sos',this)">SOS (1)</button>
+        <button class="filter-btn" onclick="filterFleet('returned',this)">Returned (1)</button>
+      </div>
+      <div class="fleet-list" id="fleet-list">
+        <!-- Vessels injected by JS -->
+      </div>
+    </div>
+
+    <!-- DETAIL TAB -->
+    <div class="tab-panel" id="tab-detail">
+      <div class="detail-panel" id="detail-panel">
+        <p style="color:var(--muted);font-size:0.85rem;text-align:center;padding:2rem 1rem;">Select a vessel from the Fleet tab to view details.</p>
+      </div>
+    </div>
+
+    <!-- LOG TAB -->
+    <div class="tab-panel" id="tab-log">
+      <div class="activity-list" id="activity-list">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-area" id="map">
+    <div class="ocean-grid"></div>
+
+    <!-- Depth contours for atmosphere -->
+    <div class="depth-contour" style="width:70%;height:80%;top:10%;left:15%;"></div>
+    <div class="depth-contour" style="width:45%;height:55%;top:22%;left:27%;"></div>
+    <div class="depth-contour" style="width:22%;height:28%;top:36%;left:39%;"></div>
+
+    <!-- Map labels -->
+    <div class="map-label" style="top:8%;left:5%">CARIBBEAN SEA</div>
+    <div class="map-label" style="bottom:15%;right:8%">OLD HARBOUR BAY</div>
+    <div class="map-label" style="top:75%;left:10%">PORTLAND BIGHT</div>
+
+    <!-- Vessels injected by JS -->
+    <div id="map-vessels"></div>
+
+    <!-- Overlay TL: fleet summary -->
+    <div class="map-overlay-tl">
+      <div class="overlay-title">Fleet Status</div>
+      <div class="fleet-count-row">
+        <div class="fc"><div class="fc-num">5</div><div class="fc-lbl">At Sea</div></div>
+        <div class="fc"><div class="fc-num amber">1</div><div class="fc-lbl">Overdue</div></div>
+        <div class="fc"><div class="fc-num red">1</div><div class="fc-lbl">SOS</div></div>
+        <div class="fc"><div class="fc-num green">1</div><div class="fc-lbl">Returned</div></div>
+      </div>
+    </div>
+
+    <!-- Overlay TR: weather -->
+    <div class="map-overlay-tr">
+      <div class="overlay-title">Weather — Old Harbour Bay</div>
+      <div class="wc-row"><span class="wk">Wind</span><span class="wv">18 kn NE</span></div>
+      <div class="wc-row"><span class="wk">Waves</span><span class="wv">1.2 m</span></div>
+      <div class="wc-row"><span class="wk">Visibility</span><span class="wv">12 km</span></div>
+      <div class="wc-row"><span class="wk">Temperature</span><span class="wv">29°C</span></div>
+      <div class="wc-row"><span class="wk">Tide</span><span class="wv">Rising · 0.8 m</span></div>
+      <div style="margin-top:0.6rem;">
+        <button class="btn-sm btn-amber" style="width:100%;font-size:0.72rem;" onclick="broadcastStorm()">📡 Broadcast Storm Warning</button>
+      </div>
+    </div>
+
+    <!-- Overlay BR: quick actions -->
+    <div class="map-overlay-br">
+      <div class="action-btns">
+        <button class="btn-sm btn-teal" onclick="satellitePing()">🛰️ Satellite Ping All</button>
+        <button class="btn-sm btn-outline" onclick="vhfBroadcast()">📻 VHF Broadcast</button>
+        <button class="btn-sm btn-outline" onclick="openNotifyModal()">💬 Send Message</button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="map-legend">
+      <div class="legend-row"><div class="leg-dot" style="background:var(--teal)"></div>At Sea</div>
+      <div class="legend-row"><div class="leg-dot" style="background:var(--amber)"></div>Overdue</div>
+      <div class="legend-row"><div class="leg-dot" style="background:var(--alert)"></div>SOS</div>
+      <div class="legend-row"><div class="leg-dot" style="background:var(--green)"></div>Returned</div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFY MODAL -->
+<div class="modal-overlay" id="notify-modal">
+  <div class="modal">
+    <h3>📤 Send Alert Message</h3>
+    <div class="channel-row">
+      <button class="channel-btn active" onclick="toggleChannel(this,'sms')">📱 SMS</button>
+      <button class="channel-btn" onclick="toggleChannel(this,'whatsapp')">💬 WhatsApp</button>
+      <button class="channel-btn" onclick="toggleChannel(this,'coastguard')">🚁 Coast Guard</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Recipient</label>
+      <select class="form-select" id="msg-recipient">
+        <option>Devon Campbell — Emergency Contact (+1-876-555-0192)</option>
+        <option>All Active Vessels</option>
+        <option>Jamaica Coast Guard — Kingston</option>
+        <option>Port Authority</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message</label>
+      <textarea class="form-textarea" id="msg-body">⚠️ FISHGUARD ALERT: Devon Campbell aboard Miss Paula (PB-2847) is 47 minutes overdue. Last known coordinates: 17°55′N 77°01′W. Please contact command centre immediately: +1-876-555-0100</textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-teal" style="flex:1;padding:0.65rem" onclick="sendMessage()">Send Now</button>
+      <button class="btn-sm btn-outline" onclick="closeModal('notify-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER DEPARTURE MODAL -->
+<div class="modal-overlay" id="depart-modal">
+  <div class="modal depart-modal">
+    <h3>⚓ Register Departure</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">
+      <div class="form-group">
+        <label class="form-label">Fisherman Name</label>
+        <input class="form-input" type="text" placeholder="Full name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Vessel Name / ID</label>
+        <input class="form-input" type="text" placeholder="e.g. Miss Paula · PB-2847" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" type="tel" placeholder="+1-876-..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Emergency Contact</label>
+        <input class="form-input" type="tel" placeholder="+1-876-..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Departure Time</label>
+        <input class="form-input" type="time" id="dep-time" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expected Return</label>
+        <input class="form-input" type="time" id="ret-time" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fishing Area / Destination</label>
+      <input class="form-input" type="text" placeholder="e.g. Portland Bight, 15 km offshore" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Equipment on Board</label>
+      <input class="form-input" type="text" placeholder="e.g. VHF Radio, Life jackets ×2, Flares" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-amber" style="flex:1;padding:0.65rem" onclick="registerDeparture()">Register & Begin Tracking</button>
+      <button class="btn-sm btn-outline" onclick="closeModal('depart-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Message sent</span>
+</div>
+
+<script>
+// ── DATA ──
+const vessels = [
+  { id:1, name:'Devon Campbell', vessel:'Miss Paula · PB-2847', status:'sos',      dep:'05:30', ret:'12:00', coords:'17°55′N 77°01′W', phone:'+1-876-555-0192', ec:'+1-876-555-0193', area:'Portland Bight', x:62, y:55 },
+  { id:2, name:'Marcus Brown',   vessel:'Sea Warrior · PB-1203', status:'overdue', dep:'04:00', ret:'10:00', coords:'17°52′N 77°08′W', phone:'+1-876-555-0204', ec:'+1-876-555-0205', area:'Old Harbour Bay Banks', x:38, y:68 },
+  { id:3, name:'Errol Johnson',  vessel:'Blessing · PB-3301',    status:'sea',     dep:'06:00', ret:'14:00', coords:'17°58′N 77°04′W', phone:'+1-876-555-0310', ec:'+1-876-555-0311', area:'Goat Islands', x:55, y:38 },
+  { id:4, name:'Fitzroy Reid',   vessel:'Glory · PB-0944',       status:'sea',     dep:'05:00', ret:'13:00', coords:'17°54′N 77°12′W', phone:'+1-876-555-0420', ec:'+1-876-555-0421', area:'Wreck Reef', x:28, y:60 },
+  { id:5, name:'Neville Clarke', vessel:'Morning Star · PB-2100',status:'sea',     dep:'06:30', ret:'15:00', coords:'17°59′N 76°58′W', phone:'+1-876-555-0530', ec:'+1-876-555-0531', area:'Pedro Bank approach', x:70, y:32 },
+  { id:6, name:'Carlton Davis',  vessel:'Providence · PB-1756',  status:'sea',     dep:'07:00', ret:'16:00', coords:'17°57′N 77°06′W', phone:'+1-876-555-0640', ec:'+1-876-555-0641', area:'Kingston Bay', x:45, y:45 },
+  { id:7, name:'Winston Grant',  vessel:'Faith · PB-0512',       status:'sea',     dep:'05:45', ret:'13:30', coords:'17°53′N 77°03′W', phone:'+1-876-555-0750', ec:'+1-876-555-0751', area:'Portland Bight', x:58, y:70 },
+  { id:8, name:'Samuel Lee',     vessel:'Redemption · PB-3890',  status:'returned',dep:'04:30', ret:'11:00', coords:'17°56′N 77°00′W', phone:'+1-876-555-0860', ec:'+1-876-555-0861', area:'Old Harbour Bay Beach', x:75, y:80 },
+];
+
+const activityLog = [
+  { time:'10:47', type:'alert', text:'<strong>SOS RECEIVED</strong> — Devon Campbell · Miss Paula (PB-2847) · 17°55′N 77°01′W' },
+  { time:'10:45', type:'amber', text:'<strong>OVERDUE</strong> — Marcus Brown · Sea Warrior (PB-1203) expected return 10:00' },
+  { time:'10:32', text:'Check-in ping received — Errol Johnson · Blessing (PB-3301) · 17°58′N 77°04′W' },
+  { time:'10:15', type:'teal', text:'Satellite ping acknowledged — all 7 active vessels responded' },
+  { time:'09:58', text:'Check-in ping received — Carlton Davis · Providence (PB-1756)' },
+  { time:'09:41', text:'Check-in ping received — Fitzroy Reid · Glory (PB-0944)' },
+  { time:'09:30', type:'green', text:'<strong>RETURNED SAFELY</strong> — Samuel Lee · Redemption (PB-3890) · SMS confirmation sent' },
+  { time:'08:55', text:'VHF broadcast sent — NE wind advisory 18–22 knots' },
+  { time:'08:30', text:'Check-in ping received — Winston Grant · Faith (PB-0512)' },
+  { time:'07:00', type:'teal', text:'Departure registered — Carlton Davis · Providence (PB-1756) · Est. return 16:00' },
+  { time:'06:30', type:'teal', text:'Departure registered — Neville Clarke · Morning Star (PB-2100) · Est. return 15:00' },
+  { time:'06:00', type:'teal', text:'Departure registered — Errol Johnson · Blessing (PB-3301) · Est. return 14:00' },
+];
+
+// ── RENDER FLEET ──
+function renderFleet(filter = 'all') {
+  const list = document.getElementById('fleet-list');
+  const filtered = filter === 'all' ? vessels : vessels.filter(v => v.status === filter);
+  list.innerHTML = filtered.map(v => `
+    <div class="vessel-card ${v.status === 'sos' ? 'sos-card' : v.status === 'overdue' ? 'overdue-card' : ''}"
+         onclick="showDetail(${v.id})">
+      <div class="vc-top">
+        <span class="vc-name">${v.name}</span>
+        <span class="vc-status status-${v.status}">${statusLabel(v.status)}</span>
+      </div>
+      <div class="vc-vessel">⛵ ${v.vessel}</div>
+      <div class="vc-meta">
+        <span class="vc-meta-item">🕐 <strong>${v.dep}</strong></span>
+        <span class="vc-meta-item">🏠 <strong>${v.ret}</strong></span>
+        <span class="vc-meta-item">📍 <strong>${v.coords.split(' ')[0]}</strong></span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function statusLabel(s) {
+  return { sea:'AT SEA', sos:'⚠ SOS', overdue:'OVERDUE', returned:'RETURNED' }[s] || s.toUpperCase();
+}
+
+// ── RENDER MAP ──
+function renderMap() {
+  const wrap = document.getElementById('map-vessels');
+  wrap.innerHTML = vessels.map(v => `
+    <div class="map-vessel" style="left:${v.x}%;top:${v.y}%" onclick="showDetail(${v.id})" title="${v.name}">
+      <div class="mv-label ${v.status === 'sos' ? 'sos-lbl' : ''}">${v.vessel.split(' · ')[0]}</div>
+      <div class="mv-dot ${v.status === 'sos' ? 'sos-dot' : v.status === 'overdue' ? 'overdue-dot' : v.status === 'returned' ? 'returned-dot' : ''}"></div>
+      <div class="mv-ring ${v.status === 'sos' ? 'sos-ring' : ''}"></div>
+    </div>
+  `).join('');
+}
+
+// ── RENDER LOG ──
+function renderLog() {
+  document.getElementById('activity-list').innerHTML = activityLog.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot dot-${a.type || 'muted'}"></div>
+      <div>
+        <div class="ai-time">${a.time}</div>
+        <div class="ai-text">${a.text}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── DETAIL ──
+function showDetail(id) {
+  const v = vessels.find(x => x.id === id);
+  if (!v) return;
+  switchTab('detail', document.querySelectorAll('.sidebar-tab')[1]);
+  document.getElementById('detail-panel').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-name">${v.name}</div>
+      <div class="detail-vessel">⛵ ${v.vessel} &nbsp;·&nbsp; <span class="vc-status status-${v.status}" style="display:inline-block">${statusLabel(v.status)}</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Position & Timing</div>
+      <div class="detail-row"><span class="dk">Coordinates</span><span class="dv">${v.coords}</span></div>
+      <div class="detail-row"><span class="dk">Departure</span><span class="dv">${v.dep}</span></div>
+      <div class="detail-row"><span class="dk">Expected Return</span><span class="dv">${v.ret}</span></div>
+      <div class="detail-row"><span class="dk">Fishing Area</span><span class="dv">${v.area}</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Contact</div>
+      <div class="detail-row"><span class="dk">Phone</span><span class="dv">${v.phone}</span></div>
+      <div class="detail-row"><span class="dk">Emergency Contact</span><span class="dv">${v.ec}</span></div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-sm btn-teal" style="padding:0.6rem" onclick="openNotifyModal()">💬 Send Check-in Request</button>
+      <button class="btn-sm btn-outline" style="padding:0.6rem" onclick="callEC('${v.ec}')">📞 Call Emergency Contact</button>
+      ${v.status === 'sos' ? `<button class="btn-sm btn-alert" style="padding:0.6rem" onclick="coastGuardAlert()">🚁 Escalate to Coast Guard</button>` : ''}
+      <button class="btn-sm btn-outline" style="padding:0.6rem" onclick="markReturned(${v.id})">✅ Mark as Returned</button>
+    </div>
+  `;
+}
+
+// ── INTERACTIONS ──
+function switchTab(name, el) {
+  document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function filterFleet(f, el) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderFleet(f);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openNotifyModal() { openModal('notify-modal'); }
+
+function toggleChannel(btn, ch) {
+  document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showToast(icon, msg, color) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  t.style.borderColor = color || 'var(--teal)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function sendMessage() {
+  closeModal('notify-modal');
+  showToast('✅', 'Message sent via SMS + WhatsApp');
+  activityLog.unshift({ time: now(), type: 'teal', text: 'Alert message sent to Devon Campbell emergency contact and Jamaica Coast Guard' });
+  renderLog();
+}
+
+function coastGuardAlert() { showToast('🚁', 'Coast Guard alerted — Kingston Station', 'var(--alert)'); }
+function satellitePing()   { showToast('🛰️', 'Satellite ping sent to all 7 active vessels'); }
+function vhfBroadcast()    { showToast('📻', 'VHF Channel 16 broadcast transmitted'); }
+function broadcastStorm()  { showToast('⚠️', 'Storm warning broadcast to all vessels', 'var(--amber)'); }
+function callEC(num)       { showToast('📞', 'Calling ' + num); }
+function dismissSOS()      { showToast('ℹ️', 'SOS banner dismissed — still active in fleet list'); }
+
+function markReturned(id) {
+  const v = vessels.find(x => x.id === id);
+  if (v) { v.status = 'returned'; renderFleet(); renderMap(); showDetail(id); showToast('✅', v.name + ' marked as returned safely', 'var(--green)'); }
+}
+
+function registerDeparture() {
+  closeModal('depart-modal');
+  showToast('⚓', 'Departure registered — tracking active');
+  activityLog.unshift({ time: now(), type: 'teal', text: 'New departure registered — tracking started' });
+  renderLog();
+}
+
+function now() {
+  return new Date().toLocaleTimeString('en-JM', {hour:'2-digit', minute:'2-digit', hour12:false});
+}
+
+// ── CLOCK ──
+function updateClock() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-JM', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+}
+setInterval(updateClock, 1000); updateClock();
+
+// Set default times
+const d = new Date();
+document.getElementById('dep-time').value = d.toTimeString().slice(0,5);
+d.setHours(d.getHours()+8);
+document.getElementById('ret-time').value = d.toTimeString().slice(0,5);
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); });
+});
+
+// ── INIT ──
+renderFleet(); renderMap(); renderLog();
+</script>
+</body>
+</html>
